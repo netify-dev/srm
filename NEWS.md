@@ -1,3 +1,12 @@
+# srm 1.0.1
+
+* `srm()` and `permute_srm()` take a `mode` argument, so a square two-mode
+  network can be declared with `mode = "bipartite"`.
+
+* `permute_srm()` has a `method` argument. The default is now `"entry"`,
+  which shuffles the observed off-diagonal entries; the earlier test is
+  `method = "relabel"`.
+
 # srm 1.0.0
 
 ## New Features

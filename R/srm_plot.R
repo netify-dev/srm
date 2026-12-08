@@ -37,8 +37,11 @@
 #' srm_plot(unique_eff, type = "dyadic", n = 8)
 #' @export
 srm_plot <- function(mat, type = c("actor", "partner", "dyadic"), n = 10, time = NULL, facet = FALSE) {
+	.srm_plot_impl(mat, match.arg(type), n, time, facet)
+}
 
-	type <- match.arg(type)
+# bipartite = NULL infers the design from shape; a fitted design is passed as TRUE/FALSE
+.srm_plot_impl <- function(mat, type, n, time, facet, bipartite = NULL) {
 
 	# validate input
 	if (inherits(mat, "srm")) {
@@ -165,7 +168,7 @@ srm_plot <- function(mat, type = c("actor", "partner", "dyadic"), n = 10, time =
 				ggplot2::labs(x = "Effect", y = NULL)
 		}
 		else if (type == "dyadic") {
-			is_bip <- nrow(x) != ncol(x)
+			is_bip <- if (is.null(bipartite)) nrow(x) != ncol(x) else bipartite
 
 			if (is_bip) {
 				# bipartite: top row and col actors independently

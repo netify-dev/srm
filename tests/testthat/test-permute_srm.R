@@ -125,6 +125,130 @@ test_that("permute_srm rejects invalid time on srm objects", {
 	expect_error(permute_srm(fit, n_perms = 5, time = "t99"), "not found")
 })
 
+test_that("entry null does not flag actor variance in pure-noise networks", {
+	skip_on_cran()
+	sim = sim_srm(
+		n_actors = 12,
+		actor_var = 0,
+		partner_var = 0,
+		unique_var = 1,
+		seed = 6886
+	)
+	pt = permute_srm(sim$Y, n_perms = 500, seed = 6886, method = "entry")
+
+	null_draws = pt$perm_dist[, "actor_var"]
+	expect_true(pt$observed["actor_var"] > min(null_draws))
+	expect_true(pt$observed["actor_var"] < max(null_draws))
+	expect_true(pt$p_values["actor_var"] > 0.05)
+})
+
+test_that("entry null detects actor variance; relabel null cannot", {
+	skip_on_cran()
+	sim = sim_srm(
+		n_actors = 20,
+		actor_var = 9,
+		partner_var = 1,
+		unique_var = 1,
+		seed = 6886
+	)
+
+	pt_entry = permute_srm(sim$Y, n_perms = 500, seed = 6886, method = "entry")
+	pt_relabel = permute_srm(sim$Y, n_perms = 500, seed = 6886, method = "relabel")
+
+	obs = pt_entry$observed["actor_var"]
+	expect_equal(obs, pt_relabel$observed["actor_var"])
+	expect_true(obs > max(pt_entry$perm_dist[, "actor_var"]))
+
+	# relabel null mean stays near the observed value, entry null mean does not
+	relabel_mean = mean(pt_relabel$perm_dist[, "actor_var"])
+	entry_mean = mean(pt_entry$perm_dist[, "actor_var"])
+	expect_true(abs(relabel_mean - obs) / obs < 0.25)
+	expect_true(entry_mean < 0.3 * obs)
+})
+
+test_that("entry null centers reciprocity near zero and detects it", {
+	skip_on_cran()
+	sim = sim_srm(
+		n_actors = 20,
+		actor_var = 0.1,
+		partner_var = 0.1,
+		unique_var = 1,
+		relationship_cov = 0.8,
+		seed = 6886
+	)
+	pt = permute_srm(sim$Y, n_perms = 500, seed = 6886, method = "entry")
+
+	obs = pt$observed["relationship_cov"]
+	null_draws = pt$perm_dist[, "relationship_cov"]
+	expect_true(abs(mean(null_draws)) < 0.15)
+	expect_true(obs > max(null_draws))
+	expect_true(pt$p_values["relationship_cov"] < 0.05)
+})
+
+test_that("entry shuffle preserves missingness pattern and diagonal", {
+	set.seed(6886)
+	n = 8
+	mat = matrix(rnorm(n * n), n, n)
+	diag(mat) = 99
+	mat[1, 4] = NA
+	mat[6, 2] = NA
+	mat[3, 8] = NA
+
+	shuffled = srm:::.entry_shuffle(mat)
+
+	expect_identical(is.na(shuffled), is.na(mat))
+	expect_identical(diag(shuffled), diag(mat))
+	off = row(mat) != col(mat)
+	expect_identical(
+		sort(mat[off & !is.na(mat)]),
+		sort(shuffled[off & !is.na(shuffled)])
+	)
+	expect_identical(dim(shuffled), dim(mat))
+	expect_identical(dimnames(shuffled), dimnames(mat))
+})
+
+test_that("both methods are reproducible with a seed and differ from each other", {
+	skip_on_cran()
+	sim = sim_srm(n_actors = 8, seed = 6886)
+
+	e1 = permute_srm(sim$Y, n_perms = 50, seed = 6886, method = "entry")
+	e2 = permute_srm(sim$Y, n_perms = 50, seed = 6886, method = "entry")
+	r1 = permute_srm(sim$Y, n_perms = 50, seed = 6886, method = "relabel")
+	r2 = permute_srm(sim$Y, n_perms = 50, seed = 6886, method = "relabel")
+
+	expect_equal(e1$perm_dist, e2$perm_dist)
+	expect_equal(e1$p_values, e2$p_values)
+	expect_equal(r1$perm_dist, r2$perm_dist)
+	expect_equal(r1$p_values, r2$p_values)
+
+	expect_equal(e1$method, "entry")
+	expect_equal(r1$method, "relabel")
+	expect_false(isTRUE(all.equal(e1$perm_dist, r1$perm_dist)))
+})
+
+test_that("permute_srm rejects bipartite input under both methods", {
+	sim = sim_srm(n_actors = c(6, 8), bipartite = TRUE, seed = 6886)
+	fit = srm(sim$Y)
+
+	expect_error(permute_srm(fit, n_perms = 5, method = "entry"), "unipartite")
+	expect_error(permute_srm(fit, n_perms = 5, method = "relabel"), "unipartite")
+})
+
+test_that("permute_srm rejects invalid method", {
+	sim = sim_srm(n_actors = 8, seed = 6886)
+	expect_error(permute_srm(sim$Y, n_perms = 5, method = "banana"))
+})
+
+test_that("entry method works with longitudinal input", {
+	skip_on_cran()
+	sim = sim_srm(n_actors = 8, n_time = 3, seed = 6886)
+	pt = permute_srm(sim$Y, n_perms = 50, seed = 6886, method = "entry")
+
+	expect_s3_class(pt, "srm_permtest")
+	expect_equal(pt$method, "entry")
+	expect_true(all(pt$p_values >= 0 & pt$p_values <= 1))
+})
+
 test_that("plot.srm_permtest works with n=3 all-NA results", {
 	skip_on_cran()
 	mat = matrix(c(0, 1, 2, 2, 0, 1, 1, 2, 0), 3, 3)

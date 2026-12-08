@@ -1,15 +1,25 @@
 #' Permutation test for SRM variance components
 #'
-#' Tests whether actor, partner, and unique variance components are
-#' significantly different from zero using a permutation (randomization)
-#' approach that preserves network size but destroys relational structure.
+#' Compares observed SRM variance and covariance components against a
+#' permutation (randomization) null distribution that preserves network
+#' size and the marginal distribution of tie values but destroys
+#' relational structure.
 #'
 #' @param mat A square matrix, list of square matrices, `netify` object, or
-#'   an object of class `srm`. Bipartite (rectangular) networks are not
-#'   supported; an error is raised if the input is non-square.
+#'   an object of class `srm`. Two-mode networks are not supported; an
+#'   error is raised for rectangular input or a two-mode design.
+#' @param mode Network design, as in [srm()]. An explicit bipartite
+#'   design is refused even when its matrix is square. A fitted `srm`
+#'   object retains its declared design.
 #' @param n_perms Number of permutations (default 1000).
 #' @param time Optional time points to subset to.
 #' @param seed Optional random seed for reproducibility.
+#' @param method Permutation null. `"entry"` (default) shuffles the
+#'   observed off-diagonal entries across the observed off-diagonal cells,
+#'   a no-structure reference for all components. `"relabel"` permutes
+#'   rows and columns independently; under that null only the
+#'   relationship-covariance (reciprocity) comparison is informative.
+#'   See Details.
 #'
 #' @return An object of class `srm_permtest` containing:
 #' \describe{
@@ -18,19 +28,38 @@
 #'     (`n_perms` x components).}
 #'   \item{p_values}{One-tailed p-values for each component.}
 #'   \item{n_perms}{Number of permutations used.}
+#'   \item{method}{Permutation method used (`"entry"` or `"relabel"`).}
 #' }
 #'
 #' @details
-#' For each permutation, the rows and columns of the adjacency matrix are
-#' independently permuted, destroying actor and partner structure while
-#' preserving the marginal distribution. The SRM variance components are
-#' recomputed on each permuted matrix and the observed values are compared
-#' to this null distribution.
+#' With `method = "entry"`, the observed (non-missing) off-diagonal
+#' entries of each matrix are shuffled without replacement and reassigned
+#' to the same off-diagonal cells. The diagonal and the missingness
+#' pattern are preserved. This destroys actor structure, partner
+#' structure, and the pairing of \eqn{(i,j)} with \eqn{(j,i)}, while
+#' keeping the marginal distribution of tie values. It is a no-structure
+#' reference for actor variance, partner variance, relationship
+#' covariance, and actor-partner covariance.
 #'
-#' **Interpreting unique variance p-values:** Permutation typically
-#' increases dyadic noise, so the observed unique variance is usually
-#' smaller than the null distribution. A p-value of 1.0 for unique
-#' variance is expected and does not imply that dyadic effects are absent.
+#' With `method = "relabel"`, rows and columns are permuted independently.
+#' This rearranges row and column means but leaves their multiset
+#' essentially intact, so the null distributions of actor variance,
+#' partner variance, and actor-partner covariance track the observed
+#' values and do not test actor or partner heterogeneity. Only the
+#' relationship-covariance comparison is informative, because independent
+#' relabeling destroys the \eqn{(i,j)}/\eqn{(j,i)} pairing.
+#'
+#' Under either null, the structure removed from the other components
+#' moves into the dyadic residual, so the permuted unique variance is
+#' typically at least as large as the observed value. A p-value near 1 for
+#' unique variance is uninformative and does not imply that dyadic effects
+#' are absent.
+#'
+#' For longitudinal input (a list of matrices), each time period is
+#' permuted independently and components are averaged across periods.
+#'
+#' The plot method ([plot.srm_permtest()]) shows each null distribution
+#' as a histogram with the observed value marked.
 #'
 #' @examples
 #' \donttest{
@@ -41,12 +70,30 @@
 #'
 #' @importFrom stats setNames
 #' @export
-permute_srm <- function(mat, n_perms = 1000, time = NULL, seed = NULL) {
+permute_srm <- function(
+	mat,
+	n_perms = 1000,
+	time = NULL,
+	seed = NULL,
+	method = c("entry", "relabel"),
+	mode = c("auto", "unipartite", "bipartite")
+) {
+
+	method <- match.arg(method)
+	mode <- match.arg(mode)
 
 	if (!is.null(seed)) set.seed(seed)
 
 	# accept srm objects directly
 	if (inherits(mat, "srm")) {
+		declared_bip <- identical(mode, "bipartite")
+		conflict <- !identical(mode, "auto") && declared_bip != isTRUE(mat$bipartite)
+		if (conflict) {
+			cli::cli_abort(
+				"{.arg mode} conflicts with the fitted model's design.",
+				class = "srm_mode"
+			)
+		}
 		if (mat$bipartite) {
 			cli::cli_abort(c(
 				"Permutation testing is only supported for unipartite (square) networks.",
@@ -66,9 +113,8 @@ permute_srm <- function(mat, n_perms = 1000, time = NULL, seed = NULL) {
 		matrices <- .prepare_input(mat, time)
 	}
 
-	# reject bipartite (rectangular) matrices
-	is_rect <- !all(vapply(matrices, function(m) nrow(m) == ncol(m), logical(1)))
-	if (is_rect) {
+	# the permutation scheme requires a one-mode design
+	if (.srm_is_bipartite(matrices, mode)) {
 		cli::cli_abort(c(
 			"Permutation testing is only supported for unipartite (square) networks.",
 			"i" = "Bipartite networks require a different permutation scheme."
@@ -94,14 +140,19 @@ permute_srm <- function(mat, n_perms = 1000, time = NULL, seed = NULL) {
 
 	for (p in seq_len(n_perms)) {
 		perm_stats <- lapply(matrices, function(x) {
-			n <- nrow(x)
-			# independent row/col permutation
-			row_perm <- sample.int(n)
-			col_perm <- sample.int(n)
-			x_perm <- x[row_perm, col_perm]
-			diag(x_perm) <- 0
-			rownames(x_perm) <- rownames(x)
-			colnames(x_perm) <- colnames(x)
+			if (method == "entry") {
+				# entry-level shuffle of observed off-diagonal values
+				x_perm <- .entry_shuffle(x)
+			} else {
+				# independent row and column permutation
+				n <- nrow(x)
+				row_perm <- sample.int(n)
+				col_perm <- sample.int(n)
+				x_perm <- x[row_perm, col_perm]
+				diag(x_perm) <- 0
+				rownames(x_perm) <- rownames(x)
+				colnames(x_perm) <- colnames(x)
+			}
 			r <- .srm_decompose(x_perm)
 			stats::setNames(r$stats$variance, r$stats$component)
 		})
@@ -122,11 +173,20 @@ permute_srm <- function(mat, n_perms = 1000, time = NULL, seed = NULL) {
 			observed  = obs_avg,
 			perm_dist = perm_mat,
 			p_values  = p_values,
-			n_perms   = n_perms
+			n_perms   = n_perms,
+			method    = method
 		),
 		class = "srm_permtest"
 	)
 	out
+}
+
+
+# shuffle observed off-diagonal values among the observed off-diagonal cells
+.entry_shuffle <- function(x) {
+	idx <- which(row(x) != col(x) & !is.na(x))
+	x[idx] <- x[idx][sample.int(length(idx))]
+	x
 }
 
 
@@ -135,6 +195,11 @@ permute_srm <- function(mat, n_perms = 1000, time = NULL, seed = NULL) {
 #' Displays observed variance components, the mean of the null
 #' distribution, one-tailed p-values, and significance codes.
 #'
+#' The significance stars summarize tail position only. Under
+#' `method = "relabel"` only the relationship-covariance row is
+#' informative, and the unique-variance row is uninformative under either
+#' null; see [permute_srm()].
+#'
 #' @param x An object of class `srm_permtest`.
 #' @param ... Additional arguments (ignored).
 #' @return Invisibly returns `x`.
@@ -142,6 +207,15 @@ permute_srm <- function(mat, n_perms = 1000, time = NULL, seed = NULL) {
 print.srm_permtest <- function(x, ...) {
 	cat("SRM Permutation Test\n")
 	cat(sprintf("Permutations: %d\n", x$n_perms))
+	if (!is.null(x$method)) {
+		meth_lab <- switch(
+			x$method,
+			entry = "entry (off-diagonal entry shuffle)",
+			relabel = "relabel (independent row/column permutation)",
+			x$method
+		)
+		cat(sprintf("Null: %s\n", meth_lab))
+	}
 	cat(paste0(rep("-", 50), collapse = ""), "\n")
 
 	pretty <- c(

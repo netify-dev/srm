@@ -4,18 +4,36 @@
 \alias{permute_srm}
 \title{Permutation test for SRM variance components}
 \usage{
-permute_srm(mat, n_perms = 1000, time = NULL, seed = NULL)
+permute_srm(
+  mat,
+  n_perms = 1000,
+  time = NULL,
+  seed = NULL,
+  method = c("entry", "relabel"),
+  mode = c("auto", "unipartite", "bipartite")
+)
 }
 \arguments{
 \item{mat}{A square matrix, list of square matrices, \code{netify} object, or
-an object of class \code{srm}. Bipartite (rectangular) networks are not
-supported; an error is raised if the input is non-square.}
+an object of class \code{srm}. Two-mode networks are not supported; an
+error is raised for rectangular input or a two-mode design.}
 
 \item{n_perms}{Number of permutations (default 1000).}
 
 \item{time}{Optional time points to subset to.}
 
 \item{seed}{Optional random seed for reproducibility.}
+
+\item{method}{Permutation null. \code{"entry"} (default) shuffles the
+observed off-diagonal entries across the observed off-diagonal cells,
+a no-structure reference for all components. \code{"relabel"} permutes
+rows and columns independently; under that null only the
+relationship-covariance (reciprocity) comparison is informative.
+See Details.}
+
+\item{mode}{Network design, as in \code{\link[=srm]{srm()}}. An explicit bipartite
+design is refused even when its matrix is square. A fitted \code{srm}
+object retains its declared design.}
 }
 \value{
 An object of class \code{srm_permtest} containing:
@@ -25,24 +43,44 @@ An object of class \code{srm_permtest} containing:
 (\code{n_perms} x components).}
 \item{p_values}{One-tailed p-values for each component.}
 \item{n_perms}{Number of permutations used.}
+\item{method}{Permutation method used (\code{"entry"} or \code{"relabel"}).}
 }
 }
 \description{
-Tests whether actor, partner, and unique variance components are
-significantly different from zero using a permutation (randomization)
-approach that preserves network size but destroys relational structure.
+Compares observed SRM variance and covariance components against a
+permutation (randomization) null distribution that preserves network
+size and the marginal distribution of tie values but destroys
+relational structure.
 }
 \details{
-For each permutation, the rows and columns of the adjacency matrix are
-independently permuted, destroying actor and partner structure while
-preserving the marginal distribution. The SRM variance components are
-recomputed on each permuted matrix and the observed values are compared
-to this null distribution.
+With \code{method = "entry"}, the observed (non-missing) off-diagonal
+entries of each matrix are shuffled without replacement and reassigned
+to the same off-diagonal cells. The diagonal and the missingness
+pattern are preserved. This destroys actor structure, partner
+structure, and the pairing of \eqn{(i,j)} with \eqn{(j,i)}, while
+keeping the marginal distribution of tie values. It is a no-structure
+reference for actor variance, partner variance, relationship
+covariance, and actor-partner covariance.
 
-\strong{Interpreting unique variance p-values:} Permutation typically
-increases dyadic noise, so the observed unique variance is usually
-smaller than the null distribution. A p-value of 1.0 for unique
-variance is expected and does not imply that dyadic effects are absent.
+With \code{method = "relabel"}, rows and columns are permuted independently.
+This rearranges row and column means but leaves their multiset
+essentially intact, so the null distributions of actor variance,
+partner variance, and actor-partner covariance track the observed
+values and do not test actor or partner heterogeneity. Only the
+relationship-covariance comparison is informative, because independent
+relabeling destroys the \eqn{(i,j)}/\eqn{(j,i)} pairing.
+
+Under either null, the structure removed from the other components
+moves into the dyadic residual, so the permuted unique variance is
+typically at least as large as the observed value. A p-value near 1 for
+unique variance is uninformative and does not imply that dyadic effects
+are absent.
+
+For longitudinal input (a list of matrices), each time period is
+permuted independently and components are averaged across periods.
+
+The plot method (\code{\link[=plot.srm_permtest]{plot.srm_permtest()}}) shows each null distribution
+as a histogram with the observed value marked.
 }
 \examples{
 \donttest{

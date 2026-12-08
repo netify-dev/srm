@@ -14,6 +14,9 @@ utils::globalVariables(c(
 #' @param mat A square matrix, a list of square matrices (longitudinal),
 #'   a rectangular matrix (bipartite), or a `netify` object. Diagonal
 #'   values are set to zero and NAs are replaced with zero internally.
+#' @param mode Network design: `"auto"` (default) infers it from shape,
+#'   `"unipartite"` requires square matrices, and `"bipartite"` treats
+#'   rows and columns as different populations even when sizes are equal.
 #' @param time Optional character vector of time-point names to subset to
 #'   (only meaningful when `mat` is a named list).
 #'
@@ -81,13 +84,13 @@ utils::globalVariables(c(
 #' summary(fit)
 #'
 #' @export
-srm <- function(mat, time = NULL) {
+srm <- function(mat, time = NULL, mode = c("auto", "unipartite", "bipartite")) {
 
 	# handle input
 	mat <- .prepare_input(mat, time)
 
-	# detect bipartite
-	bipartite <- !all(vapply(mat, function(m) nrow(m) == ncol(m), logical(1)))
+	# an explicit design takes precedence over shape
+	bipartite <- .srm_is_bipartite(mat, match.arg(mode))
 
 	# compute per-period results
 	res <- lapply(mat, function(x) {
@@ -368,4 +371,16 @@ srm <- function(mat, time = NULL) {
 		}))
 	}
 	cli::cli_abort("Cannot convert this {.cls netify} object to matrices.")
+}
+
+# resolve the design from the declared mode and the matrix shapes
+.srm_is_bipartite <- function(mat, mode) {
+	rectangular <- any(vapply(mat, function(m) nrow(m) != ncol(m), logical(1)))
+	if (identical(mode, "unipartite") && rectangular) {
+		cli::cli_abort(
+			"{.arg mode} = {.val unipartite} requires square matrices.",
+			class = "srm_mode"
+		)
+	}
+	identical(mode, "bipartite") || (identical(mode, "auto") && rectangular)
 }

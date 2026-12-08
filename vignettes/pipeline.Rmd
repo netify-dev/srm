@@ -107,16 +107,16 @@ The heatmap of unique effects shows relationship-specific deviations after remov
 
 ### Test significance
 
-Permutation testing assesses whether the observed variance components are larger than expected under random relabeling of actors:
+Permutation testing assesses whether the observed variance components are larger than expected in the absence of network structure. By default (`method = "entry"`), the observed off-diagonal entries are shuffled across cells, which destroys actor structure, partner structure, and reciprocity pairing while preserving the marginal distribution of tie values:
 
 ```{r}
 pt = permute_srm(fit, n_perms = 500, seed = 6886)
 print(pt)
 ```
 
-Both actor and partner variance are significant ($p < 0.05$), confirming that the heterogeneity in sending and receiving behavior is not an artifact of chance. The relationship covariance is also significant ($p < 0.05$), providing evidence of genuine reciprocity --- friends rate each other well. The actor-partner covariance is not significant ($p > 0.8$), so the Queen Bee pattern (negative correlation between giving and receiving) should be interpreted cautiously.
+Both actor and partner variance are significant ($p < 0.01$), confirming that the heterogeneity in sending and receiving behavior is not an artifact of chance. The relationship covariance sits at the edge of the null distribution ($p \approx 0.05$), suggestive of genuine reciprocity --- friends rate each other well --- though not decisive at this sample size. The actor-partner covariance is not significant ($p > 0.8$), so the Queen Bee pattern (negative correlation between giving and receiving) should be interpreted cautiously.
 
-The unique variance has $p = 1.0$ because permutation preserves marginal totals: after shuffling, dyadic noise increases, so the observed unique variance is always smaller than the null. This is expected and does not mean dyadic effects are absent.
+The unique variance has $p = 1.0$ because shuffling pushes the removed actor/partner/reciprocity structure into the dyadic residual, so the permuted unique variance is always at least as large as the observed value. This comparison is uninformative under any permutation null and does not mean dyadic effects are absent.
 
 ```{r, fig.height = 5}
 plot(pt)
@@ -211,7 +211,7 @@ The variance components recover the true values reasonably well: actor variance 
 
 ## Step 5: Bipartite (two-mode) networks
 
-When senders and receivers belong to different populations, the network is bipartite and the decomposition simplifies. There is no reciprocity structure or actor-partner covariance; only actor variance, partner variance, and unique variance are estimated. We demonstrate with a simulated two-mode network of 15 senders and 20 receivers:
+When senders and receivers belong to different populations, the network is bipartite and the decomposition simplifies (a rectangular matrix is detected automatically; a square two-mode matrix is declared with `mode = "bipartite"`). There is no reciprocity structure or actor-partner covariance; only actor variance, partner variance, and unique variance are estimated. We demonstrate with a simulated two-mode network of 15 senders and 20 receivers:
 
 ```{r}
 sim_bip = sim_srm(

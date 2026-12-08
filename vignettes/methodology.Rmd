@@ -141,16 +141,18 @@ The actor effect plot reveals which students deviate most from the network avera
 Because the sampling distributions of SRM variance components are not straightforward, the `srm` package provides permutation-based inference via `permute_srm()`. The procedure:
 
 1. Compute the observed variance components from the original matrix.
-2. Repeatedly permute rows and columns of the matrix independently, destroying actor/partner structure while preserving the marginal distribution.
-3. Recompute variance components on each permuted matrix.
+2. Repeatedly shuffle the observed off-diagonal entries across the off-diagonal cells (the default `method = "entry"`), destroying actor structure, partner structure, and reciprocity pairing while preserving the marginal distribution of tie values.
+3. Recompute variance components on each shuffled matrix.
 4. Compare observed values to the null distribution to obtain p-values.
+
+The alternative `method = "relabel"` permutes rows and columns independently. Relabeling preserves the multiset of row and column means, so under that null only the relationship-covariance (reciprocity) comparison is informative; the actor- and partner-variance nulls track the observed values.
 
 ```{r}
 pt = permute_srm(classroom, n_perms = 500, seed = 6886)
 print(pt)
 ```
 
-The permutation test confirms that actor variance and partner variance are both significantly larger than expected under random relabeling ($p < 0.05$). The relationship covariance is also significant ($p < 0.05$), confirming genuine reciprocity in the friendship ratings. The unique variance is not significant against the null ($p = 1.0$) because permutation preserves overall variability but destroys structure. The actor-partner covariance is not significant ($p > 0.8$), meaning the Queen Bee pattern is not strong enough to rule out chance at this sample size.
+The permutation test confirms that actor variance and partner variance are both far larger than expected in the absence of network structure ($p < 0.01$). The relationship covariance sits at the edge of the null distribution ($p \approx 0.05$), suggestive of genuine reciprocity in the friendship ratings, though not decisive at this sample size. The unique variance is not significant against the null ($p = 1.0$); this is expected under any permutation null, because shuffling pushes the removed actor/partner/reciprocity structure into the dyadic residual, so this comparison is uninformative rather than evidence that dyadic effects are absent. The actor-partner covariance is not significant ($p > 0.8$), meaning the Queen Bee pattern is not strong enough to rule out chance at this sample size. The plot method, which displays each null distribution with the observed value marked, is the recommended way to present these results.
 
 ## Bipartite Extension
 

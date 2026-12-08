@@ -18,3 +18,9 @@ Invisibly returns \code{x}.
 Displays observed variance components, the mean of the null
 distribution, one-tailed p-values, and significance codes.
 }
+\details{
+The significance stars summarize tail position only. Under
+\code{method = "relabel"} only the relationship-covariance row is
+informative, and the unique-variance row is uninformative under either
+null; see \code{\link[=permute_srm]{permute_srm()}}.
+}

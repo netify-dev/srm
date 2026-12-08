@@ -4,7 +4,7 @@
 \alias{srm}
 \title{Fit a Social Relations Model to network data}
 \usage{
-srm(mat, time = NULL)
+srm(mat, time = NULL, mode = c("auto", "unipartite", "bipartite"))
 }
 \arguments{
 \item{mat}{A square matrix, a list of square matrices (longitudinal),
@@ -13,6 +13,10 @@ values are set to zero and NAs are replaced with zero internally.}
 
 \item{time}{Optional character vector of time-point names to subset to
 (only meaningful when \code{mat} is a named list).}
+
+\item{mode}{Network design: \code{"auto"} (default) infers it from shape,
+\code{"unipartite"} requires square matrices, and \code{"bipartite"} treats
+rows and columns as different populations even when sizes are equal.}
 }
 \value{
 An object of class \code{srm}, which is a list containing:

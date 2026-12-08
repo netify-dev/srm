@@ -41,7 +41,7 @@ The rows (Houses) and columns (positions) are distinct populations --- a House c
 
 ## Fitting the bipartite SRM
 
-Pass the rectangular matrix directly to `srm()`. The function detects the non-square shape and applies the bipartite decomposition automatically.
+Pass the rectangular matrix directly to `srm()`. The function detects the non-square shape and applies the bipartite decomposition automatically. A two-mode network with equal numbers of row and column actors is declared with `srm(mat, mode = "bipartite")`.
 
 ```{r}
 fit = srm(small_council)
@@ -186,7 +186,7 @@ srm_stability(fit_long, type = "partner")
 
 | Feature | Unipartite | Bipartite |
 |---------|-----------|-----------|
-| Matrix shape | Square ($n \times n$) | Rectangular ($n_r \times n_c$) |
+| Matrix shape | Square ($n \times n$) | Rectangular ($n_r \times n_c$), or square with `mode = "bipartite"` |
 | Diagonal | Set to zero | No diagonal |
 | Effect formulas | Bias-corrected (finite-sample) | Simple deviations from grand mean |
 | Variance components | 5 (actor, partner, unique, relationship cov, actor-partner cov) | 3 (actor, partner, unique) |

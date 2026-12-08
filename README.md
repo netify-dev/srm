@@ -84,6 +84,8 @@ fit_bip = srm(small_council)
 summary(fit_bip)
 ```
 
+A rectangular matrix is treated as two-mode automatically. For a square two-mode matrix, use `srm(mat, mode = "bipartite")`.
+
 ### Works with netify objects
 
 ```r

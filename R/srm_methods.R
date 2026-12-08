@@ -230,8 +230,8 @@ plot.srm <- function(x, type = c("actor", "partner", "dyadic", "variance"),
 		effects <- effects[time]
 	}
 
-	# delegate to srm_plot internals
-	srm_plot(effects, type = type, n = n, facet = facet)
+	# delegate to the plot internals with the fitted design
+	.srm_plot_impl(effects, type, n, NULL, facet, bipartite = isTRUE(x$bipartite))
 }
 
 
