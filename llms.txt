@@ -15,6 +15,7 @@ network analysis in R.
 ## Installation
 
 ``` r
+
 # install.packages("devtools")
 devtools::install_github("netify-dev/srm")
 ```
@@ -22,6 +23,7 @@ devtools::install_github("netify-dev/srm")
 ## Quick Start
 
 ``` r
+
 library(srm)
 
 # Decompose a directed friendship network
@@ -52,6 +54,7 @@ necessarily rated highly in return.
 ### Visualize
 
 ``` r
+
 # Variance partition
 plot(fit, type = "variance")
 
@@ -66,6 +69,7 @@ plot(fit, type = "dyadic", n = 6)
 ### Test significance
 
 ``` r
+
 pt = permute_srm(fit, n_perms = 500, seed = 6886)
 print(pt)
 plot(pt)
@@ -74,6 +78,7 @@ plot(pt)
 ### Longitudinal analysis
 
 ``` r
+
 data(trade_net)
 fit_long = srm(trade_net)
 
@@ -87,14 +92,19 @@ srm_trend_plot(fit_long, type = "actor", n = 4)
 ### Bipartite (two-mode) networks
 
 ``` r
+
 data(small_council)
 fit_bip = srm(small_council)
 summary(fit_bip)
 ```
 
+A rectangular matrix is treated as two-mode automatically. For a square
+two-mode matrix, use `srm(mat, mode = "bipartite")`.
+
 ### Works with netify objects
 
 ``` r
+
 library(netify)
 data(atop_EA)
 
@@ -114,17 +124,17 @@ summary(fit)
 
 ## Key Functions
 
-| Task                | Function                                                                           | Description                                                   |
-|---------------------|------------------------------------------------------------------------------------|---------------------------------------------------------------|
-| Fit SRM             | [`srm()`](https://netify-dev.github.io/srm/reference/srm.md)                       | Decompose a network into actor, partner, and unique effects   |
-| Extract effects     | [`srm_effects()`](https://netify-dev.github.io/srm/reference/srm_effects.md)       | Get actor, partner, or unique effect matrices                 |
-| Variance components | [`srm_stats()`](https://netify-dev.github.io/srm/reference/srm_stats.md)           | Compute specific variance/covariance statistics               |
-| Visualize           | [`plot()`](https://rdrr.io/r/graphics/plot.default.html)                           | Actor/partner bar plots, dyadic heatmaps, variance partitions |
-| Permutation test    | [`permute_srm()`](https://netify-dev.github.io/srm/reference/permute_srm.md)       | Test significance of variance components                      |
-| Longitudinal trends | [`srm_trends()`](https://netify-dev.github.io/srm/reference/srm_trends.md)         | Extract effects as tidy data across time points               |
-| Trend plots         | [`srm_trend_plot()`](https://netify-dev.github.io/srm/reference/srm_trend_plot.md) | Visualize effect trajectories over time                       |
-| Stability           | [`srm_stability()`](https://netify-dev.github.io/srm/reference/srm_stability.md)   | Inter-temporal correlations of effects                        |
-| Simulate            | [`sim_srm()`](https://netify-dev.github.io/srm/reference/sim_srm.md)               | Generate synthetic networks from known SRM parameters         |
+| Task | Function | Description |
+|----|----|----|
+| Fit SRM | [`srm()`](https://netify-dev.github.io/srm/reference/srm.md) | Decompose a network into actor, partner, and unique effects |
+| Extract effects | [`srm_effects()`](https://netify-dev.github.io/srm/reference/srm_effects.md) | Get actor, partner, or unique effect matrices |
+| Variance components | [`srm_stats()`](https://netify-dev.github.io/srm/reference/srm_stats.md) | Compute specific variance/covariance statistics |
+| Visualize | [`plot()`](https://rdrr.io/r/graphics/plot.default.html) | Actor/partner bar plots, dyadic heatmaps, variance partitions |
+| Permutation test | [`permute_srm()`](https://netify-dev.github.io/srm/reference/permute_srm.md) | Test significance of variance components |
+| Longitudinal trends | [`srm_trends()`](https://netify-dev.github.io/srm/reference/srm_trends.md) | Extract effects as tidy data across time points |
+| Trend plots | [`srm_trend_plot()`](https://netify-dev.github.io/srm/reference/srm_trend_plot.md) | Visualize effect trajectories over time |
+| Stability | [`srm_stability()`](https://netify-dev.github.io/srm/reference/srm_stability.md) | Inter-temporal correlations of effects |
+| Simulate | [`sim_srm()`](https://netify-dev.github.io/srm/reference/sim_srm.md) | Generate synthetic networks from known SRM parameters |
 
 ## Vignettes
 
@@ -154,6 +164,7 @@ summary(fit)
 If you use `srm` in your research, please cite:
 
 ``` r
+
 citation("srm")
 ```
 

@@ -42,6 +42,7 @@ a more complete walkthrough with all five SRM components. For
 ## Load Packages
 
 ``` r
+
 library(netify)
 library(srm)
 ```
@@ -62,13 +63,15 @@ Tajikistan, Turkmenistan, Ukraine, USA, Uzbekistan).
 ``` r
 data("atop_EA")
 head(atop_EA)
-  year country1 country2
-1 2010      USA      KOR
-2 2011      USA      KOR
-3 2012      USA      KOR
-4 2013      USA      KOR
-5 2014      USA      KOR
-6 2015      USA      KOR
+ [38;5;246m# A tibble: 6 × 3 [39m
+   year country1 country2
+   [3m [38;5;246m<dbl> [39m [23m  [3m [38;5;246m<chr> [39m [23m     [3m [38;5;246m<chr> [39m [23m   
+ [38;5;250m1 [39m   [4m2 [24m010 USA      KOR     
+ [38;5;250m2 [39m   [4m2 [24m011 USA      KOR     
+ [38;5;250m3 [39m   [4m2 [24m012 USA      KOR     
+ [38;5;250m4 [39m   [4m2 [24m013 USA      KOR     
+ [38;5;250m5 [39m   [4m2 [24m014 USA      KOR     
+ [38;5;250m6 [39m   [4m2 [24m015 USA      KOR     
 ```
 
 We will make use of the `netify` package to make a network object from
@@ -79,6 +82,7 @@ this vignette. Note that these consultation agreements are symmetric
 the reverse is also true.
 
 ``` r
+
 # cross-sectional
 atop_EA_short = netify::netify(
   input = atop_EA,
@@ -197,15 +201,19 @@ function. The actor effect for observation *i* captures how much that
 actor deviates from the network average as a sender of ties. It is
 calculated as:
 
-$${\widehat{a}}_{i} = \frac{(n - 1)^{2}}{n(n - 2)}X_{i.} + \frac{(n - 1)}{n(n - 2)}X_{.i} - \frac{n - 1}{n - 2}\bar{X}$$
+``` math
+\hat{a}_i = \frac{(n-1)^2}{n(n-2)} X_{i.} + \frac{(n-1)}{n(n-2)} X_{.i} - \frac{n-1}{n-2} \bar{X}
+```
 
-where $X_{i.}$ is the row mean for actor *i*, $X_{.i}$ is the column
-mean, and $\bar{X}$ is the overall network mean.
+where $`X_{i.}`$ is the row mean for actor *i*, $`X_{.i}`$ is the column
+mean, and $`\bar{X}`$ is the overall network mean.
 
 Similarly, the partner effect shows how much actor *i* tends to receive
 ties above or below average:
 
-$${\widehat{b}}_{i} = \frac{(n - 1)^{2}}{n(n - 2)}X_{.i} + \frac{(n - 1)}{n(n - 2)}X_{i.} - \frac{n - 1}{n - 2}\bar{X}$$
+``` math
+\hat{b}_i = \frac{(n-1)^2}{n(n-2)} X_{.i} + \frac{(n-1)}{n(n-2)} X_{i.} - \frac{n-1}{n-2} \bar{X}
+```
 
 We look at the actor effects for the cross-sectional data:
 
@@ -231,7 +239,9 @@ participate below the network average.
 We can also look at the unique effects. The unique dyadic effect is the
 residual after removing both actor and partner tendencies:
 
-$${\widehat{g}}_{ij} = X_{ij} - {\widehat{a}}_{i} - {\widehat{b}}_{j} - \bar{X}$$
+``` math
+\hat{g}_{ij} = X_{ij} - \hat{a}_i - \hat{b}_j - \bar{X}
+```
 
 We run this from the `srm_effects` function with `type = "unique"`.
 
@@ -307,6 +317,7 @@ actors shown is the top 10, adjustable via the `n` argument.
 We look at the actor effects for the cross-sectional data:
 
 ``` r
+
 srm_plot(EA_actor, type = "actor", n = 9)
 ```
 
@@ -326,6 +337,7 @@ unique effects), blue cells indicate weaker-than-expected relationships
 predict from actor tendencies alone.
 
 ``` r
+
 srm_plot(EA_unique, type = "dyadic", n = 12)
 ```
 
@@ -342,6 +354,7 @@ For the longitudinal data, we can set `facet = TRUE` to compare actor
 effects across time periods:
 
 ``` r
+
 srm_plot(EA_actor_long, type = "actor", facet = TRUE, time = yrs, n = 8)
 ```
 
@@ -388,6 +401,7 @@ covariance equals the actor variance, all by construction. The SRM
 cannot distinguish sender behavior from receiver behavior here.
 
 ``` r
+
 plot(fit, type = "variance")
 ```
 

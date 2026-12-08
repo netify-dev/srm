@@ -20,8 +20,8 @@ and longitudinal two-mode analysis.
 
 The `small_council` dataset is a 10 x 7 matrix of simulated “pursuit
 intensity” scores. Each row is a Great House from Westeros; each column
-is a Small Council position. The value in cell $(i,j)$ represents how
-aggressively House $i$ pursues position $j$, on a 0–10 scale.
+is a Small Council position. The value in cell $`(i, j)`$ represents how
+aggressively House $`i`$ pursues position $`j`$, on a 0–10 scale.
 
 ``` r
 library(srm)
@@ -49,7 +49,8 @@ bipartite.
 Pass the rectangular matrix directly to
 [`srm()`](https://netify-dev.github.io/srm/reference/srm.md). The
 function detects the non-square shape and applies the bipartite
-decomposition automatically.
+decomposition automatically. A two-mode network with equal numbers of
+row and column actors is declared with `srm(mat, mode = "bipartite")`.
 
 ``` r
 fit = srm(small_council)
@@ -79,6 +80,7 @@ covariance are not defined when senders and receivers belong to
 different populations.
 
 ``` r
+
 plot(fit, type = "variance")
 ```
 
@@ -92,6 +94,7 @@ those general patterns.
 ## Actor effects: which Houses are most ambitious?
 
 ``` r
+
 plot(fit, type = "actor")
 ```
 
@@ -108,6 +111,7 @@ engagement across positions.
 ## Partner effects: which positions are most coveted?
 
 ``` r
+
 plot(fit, type = "partner")
 ```
 
@@ -125,6 +129,7 @@ The unique effects reveal which House-position pairings are stronger or
 weaker than the general tendencies would predict.
 
 ``` r
+
 plot(fit, type = "dyadic")
 ```
 
@@ -167,12 +172,16 @@ formulas because the same individuals appear in both row and column
 margins. In the bipartite case, rows and columns are distinct
 populations, so effects are simple deviations from the grand mean:
 
-$${\widehat{a}}_{i} = {\bar{X}}_{i \cdot} - \bar{X},\quad{\widehat{b}}_{j} = {\bar{X}}_{\cdot j} - \bar{X}$$
+``` math
+\hat{a}_i = \bar{X}_{i\cdot} - \bar{X}, \quad \hat{b}_j = \bar{X}_{\cdot j} - \bar{X}
+```
 
 Variance components are still bias-corrected using two-way ANOVA degrees
 of freedom:
 
-$${\widehat{\sigma}}_{g}^{2} = \frac{\text{SS}_{\text{resid}}}{\left( n_{r} - 1 \right)\left( n_{c} - 1 \right)},\quad{\widehat{\sigma}}_{a}^{2} = \text{Var}\left( \widehat{a} \right) - \frac{{\widehat{\sigma}}_{g}^{2}}{n_{c}},\quad{\widehat{\sigma}}_{b}^{2} = \text{Var}\left( \widehat{b} \right) - \frac{{\widehat{\sigma}}_{g}^{2}}{n_{r}}$$
+``` math
+\hat{\sigma}^2_g = \frac{\text{SS}_{\text{resid}}}{(n_r - 1)(n_c - 1)}, \quad \hat{\sigma}^2_a = \text{Var}(\hat{a}) - \frac{\hat{\sigma}^2_g}{n_c}, \quad \hat{\sigma}^2_b = \text{Var}(\hat{b}) - \frac{\hat{\sigma}^2_g}{n_r}
+```
 
 The bias correction subtracts the expected contribution of dyadic noise
 to the marginal variances. Without it, actor and partner variances would
@@ -260,6 +269,7 @@ All longitudinal tools work with bipartite fits. We can track how sender
 effects evolve:
 
 ``` r
+
 srm_trend_plot(fit_long, type = "actor", n = 4)
 ```
 
@@ -292,14 +302,14 @@ srm_stability(fit_long, type = "partner")
 
 ## Key differences from unipartite SRM
 
-| Feature             | Unipartite                                                                                 | Bipartite                          |
-|---------------------|--------------------------------------------------------------------------------------------|------------------------------------|
-| Matrix shape        | Square ($n \times n$)                                                                      | Rectangular ($n_{r} \times n_{c}$) |
-| Diagonal            | Set to zero                                                                                | No diagonal                        |
-| Effect formulas     | Bias-corrected (finite-sample)                                                             | Simple deviations from grand mean  |
-| Variance components | 5 (actor, partner, unique, relationship cov, actor-partner cov)                            | 3 (actor, partner, unique)         |
-| Permutation testing | Supported via [`permute_srm()`](https://netify-dev.github.io/srm/reference/permute_srm.md) | Not yet supported                  |
-| Minimum size        | $n \geq 3$ ($n \geq 4$ for variances)                                                      | $n_{r} \geq 2$, $n_{c} \geq 2$     |
+| Feature | Unipartite | Bipartite |
+|----|----|----|
+| Matrix shape | Square ($`n \times n`$) | Rectangular ($`n_r \times n_c`$), or square with `mode = "bipartite"` |
+| Diagonal | Set to zero | No diagonal |
+| Effect formulas | Bias-corrected (finite-sample) | Simple deviations from grand mean |
+| Variance components | 5 (actor, partner, unique, relationship cov, actor-partner cov) | 3 (actor, partner, unique) |
+| Permutation testing | Supported via [`permute_srm()`](https://netify-dev.github.io/srm/reference/permute_srm.md) | Not yet supported |
+| Minimum size | $`n \geq 3`$ ($`n \geq 4`$ for variances) | $`n_r \geq 2`$, $`n_c \geq 2`$ |
 
 The most important difference is conceptual: in unipartite networks,
 every actor plays both sender and receiver roles, enabling reciprocity

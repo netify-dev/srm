@@ -7,7 +7,7 @@ the full set of SRM variance and covariance components.
 ## Usage
 
 ``` r
-srm(mat, time = NULL)
+srm(mat, time = NULL, mode = c("auto", "unipartite", "bipartite"))
 ```
 
 ## Arguments
@@ -22,6 +22,12 @@ srm(mat, time = NULL)
 
   Optional character vector of time-point names to subset to (only
   meaningful when `mat` is a named list).
+
+- mode:
+
+  Network design: `"auto"` (default) infers it from shape,
+  `"unipartite"` requires square matrices, and `"bipartite"` treats rows
+  and columns as different populations even when sizes are equal.
 
 ## Value
 

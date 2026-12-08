@@ -1,5 +1,17 @@
 # Changelog
 
+## srm 1.0.1
+
+- [`srm()`](https://netify-dev.github.io/srm/reference/srm.md) and
+  [`permute_srm()`](https://netify-dev.github.io/srm/reference/permute_srm.md)
+  take a `mode` argument, so a square two-mode network can be declared
+  with `mode = "bipartite"`.
+
+- [`permute_srm()`](https://netify-dev.github.io/srm/reference/permute_srm.md)
+  has a `method` argument. The default is now `"entry"`, which shuffles
+  the observed off-diagonal entries; the earlier test is
+  `method = "relabel"`.
+
 ## srm 1.0.0
 
 ### New Features

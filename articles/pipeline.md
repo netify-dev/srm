@@ -31,13 +31,15 @@ library(netify)
 
 data("atop_EA")
 head(atop_EA)
-  year country1 country2
-1 2010      USA      KOR
-2 2011      USA      KOR
-3 2012      USA      KOR
-4 2013      USA      KOR
-5 2014      USA      KOR
-6 2015      USA      KOR
+ [38;5;246m# A tibble: 6 × 3 [39m
+   year country1 country2
+   [3m [38;5;246m<dbl> [39m [23m  [3m [38;5;246m<chr> [39m [23m     [3m [38;5;246m<chr> [39m [23m   
+ [38;5;250m1 [39m   [4m2 [24m010 USA      KOR     
+ [38;5;250m2 [39m   [4m2 [24m011 USA      KOR     
+ [38;5;250m3 [39m   [4m2 [24m012 USA      KOR     
+ [38;5;250m4 [39m   [4m2 [24m013 USA      KOR     
+ [38;5;250m5 [39m   [4m2 [24m014 USA      KOR     
+ [38;5;250m6 [39m   [4m2 [24m015 USA      KOR     
 ```
 
 The data is a dyad-year data frame: each row records a consultation
@@ -78,7 +80,7 @@ need directed data.
 
 The `classroom` dataset is a 12 x 12 matrix of friendship ratings among
 students at North Shore High (inspired by *Mean Girls*), where student
-$i$’s rating of student $j$ need not equal $j$’s rating of $i$.
+$`i`$’s rating of student $`j`$ need not equal $`j`$’s rating of $`i`$.
 
 ``` r
 data("classroom")
@@ -107,15 +109,16 @@ component — individual sending tendencies (generosity vs. selectivity)
 are the dominant source of variation in this network.
 
 The covariances are also informative. The positive relationship
-covariance (0.69) indicates reciprocity: if student $i$ rates $j$ above
-average, $j$ tends to rate $i$ above average as well. The negative
-actor-partner covariance (-0.25) captures a classic Queen Bee dynamic:
-generous raters (like Damian) are not the most popular, while the most
-popular student (Regina) is the stingiest rater.
+covariance (0.69) indicates reciprocity: if student $`i`$ rates $`j`$
+above average, $`j`$ tends to rate $`i`$ above average as well. The
+negative actor-partner covariance (-0.25) captures a classic Queen Bee
+dynamic: generous raters (like Damian) are not the most popular, while
+the most popular student (Regina) is the stingiest rater.
 
 ### Variance partition
 
 ``` r
+
 plot(fit, type = "variance")
 ```
 
@@ -128,6 +131,7 @@ receiver popularity. All three components contribute meaningfully.
 ### Who rates most generously? Who is rated most highly?
 
 ``` r
+
 plot(fit, type = "actor")
 ```
 
@@ -140,6 +144,7 @@ actor effects — Regina rates strategically low, consistent with her role
 as the selective Queen Bee.
 
 ``` r
+
 plot(fit, type = "partner")
 ```
 
@@ -156,6 +161,7 @@ Kevin (-0.66) and Trang (-0.70) sit at the bottom.
 ### Dyadic effects
 
 ``` r
+
 plot(fit, type = "dyadic", n = 6)
 ```
 
@@ -171,39 +177,47 @@ are close to predicted.
 ### Test significance
 
 Permutation testing assesses whether the observed variance components
-are larger than expected under random relabeling of actors:
+are larger than expected in the absence of network structure. By default
+(`method = "entry"`), the observed off-diagonal entries are shuffled
+across cells, which destroys actor structure, partner structure, and
+reciprocity pairing while preserving the marginal distribution of tie
+values:
 
 ``` r
 pt = permute_srm(fit, n_perms = 500, seed = 6886)
 print(pt)
 SRM Permutation Test
 Permutations: 500
+Null: entry (off-diagonal entry shuffle)
 -------------------------------------------------- 
 Component                Observed Mean(Null)      p
 -------------------------------------------------- 
-Actor Var                  1.4000     1.1212  0.034 *
-Partner Var                0.8539     0.6576  0.046 *
-Unique Var                 1.0546     2.2189  1.000 
-Relationship Cov           0.6885    -0.0048  0.018 *
-Actor-Partner Cov         -0.2525     0.0315  0.806 
+Actor Var                  1.4000    -0.0027  0.002 **
+Partner Var                0.8539     0.0018  0.002 **
+Unique Var                 1.0546     3.1753  1.000 
+Relationship Cov           0.6885     0.0029  0.054 .
+Actor-Partner Cov         -0.2525     0.0047  0.996 
 ---
 Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1
 ```
 
-Both actor and partner variance are significant ($p < 0.05$), confirming
-that the heterogeneity in sending and receiving behavior is not an
-artifact of chance. The relationship covariance is also significant
-($p < 0.05$), providing evidence of genuine reciprocity — friends rate
-each other well. The actor-partner covariance is not significant
-($p > 0.8$), so the Queen Bee pattern (negative correlation between
+Both actor and partner variance are significant ($`p < 0.01`$),
+confirming that the heterogeneity in sending and receiving behavior is
+not an artifact of chance. The relationship covariance sits at the edge
+of the null distribution ($`p \approx 0.05`$), suggestive of genuine
+reciprocity — friends rate each other well — though not decisive at this
+sample size. The actor-partner covariance is not significant
+($`p > 0.8`$), so the Queen Bee pattern (negative correlation between
 giving and receiving) should be interpreted cautiously.
 
-The unique variance has $p = 1.0$ because permutation preserves marginal
-totals: after shuffling, dyadic noise increases, so the observed unique
-variance is always smaller than the null. This is expected and does not
-mean dyadic effects are absent.
+The unique variance has $`p = 1.0`$ because shuffling pushes the removed
+actor/partner/reciprocity structure into the dyadic residual, so the
+permuted unique variance is always at least as large as the observed
+value. This comparison is uninformative under any permutation null and
+does not mean dyadic effects are absent.
 
 ``` r
+
 plot(pt)
 ```
 
@@ -218,9 +232,9 @@ distributions, while unique variance sits in the left tail.
 
 The `trade_net` dataset contains simulated bilateral trade intensity
 matrices for 10 countries at three time points (2015, 2017, 2019).
-Because trade flows are directed — exports from $i$ to $j$ differ from
-exports from $j$ to $i$ — the decomposition produces distinct actor and
-partner components at each period.
+Because trade flows are directed — exports from $`i`$ to $`j`$ differ
+from exports from $`j`$ to $`i`$ — the decomposition produces distinct
+actor and partner components at each period.
 
 ``` r
 data("trade_net")
@@ -306,6 +320,7 @@ periods. Germany remains a positive exporter throughout (0.93, 0.44,
 1.05).
 
 ``` r
+
 srm_trend_plot(fit_long, type = "actor", n = 4)
 ```
 
@@ -335,6 +350,7 @@ import intensity. South Korea’s partner effect is consistently negative
 maintains a positive partner effect across all periods.
 
 ``` r
+
 srm_trend_plot(fit_long, type = "partner", n = 4)
 ```
 
@@ -403,10 +419,12 @@ structure of the data generating process.
 ## Step 5: Bipartite (two-mode) networks
 
 When senders and receivers belong to different populations, the network
-is bipartite and the decomposition simplifies. There is no reciprocity
-structure or actor-partner covariance; only actor variance, partner
-variance, and unique variance are estimated. We demonstrate with a
-simulated two-mode network of 15 senders and 20 receivers:
+is bipartite and the decomposition simplifies (a rectangular matrix is
+detected automatically; a square two-mode matrix is declared with
+`mode = "bipartite"`). There is no reciprocity structure or
+actor-partner covariance; only actor variance, partner variance, and
+unique variance are estimated. We demonstrate with a simulated two-mode
+network of 15 senders and 20 receivers:
 
 ``` r
 sim_bip = sim_srm(
@@ -440,6 +458,7 @@ variance partition reveals which side of the network drives more
 heterogeneity.
 
 ``` r
+
 plot(fit_bip, type = "variance")
 ```
 
@@ -449,6 +468,7 @@ Actor and partner effects can be visualized the same way as for
 unipartite networks:
 
 ``` r
+
 plot(fit_bip, type = "actor")
 ```
 

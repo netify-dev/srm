@@ -15,36 +15,39 @@ relations, and other domains where relational data arises naturally.
 
 ## The Model
 
-For a directed network with $n$ actors, let $X_{ij}$ denote the observed
-tie from actor $i$ to actor $j$. The SRM decomposes this as:
+For a directed network with $`n`$ actors, let $`X_{ij}`$ denote the
+observed tie from actor $`i`$ to actor $`j`$. The SRM decomposes this
+as:
 
-$$X_{ij} = \mu + a_{i} + b_{j} + g_{ij}$$
+``` math
+X_{ij} = \mu + a_i + b_j + g_{ij}
+```
 
 where:
 
-- $\mu$ is the **grand mean** of the network
-- $a_{i}$ is the **actor effect** for individual $i$ (sender tendency)
-- $b_{j}$ is the **partner effect** for individual $j$ (receiver
+- $`\mu`$ is the **grand mean** of the network
+- $`a_i`$ is the **actor effect** for individual $`i`$ (sender tendency)
+- $`b_j`$ is the **partner effect** for individual $`j`$ (receiver
   tendency)
-- $g_{ij}$ is the **unique (dyadic) effect** for the
-  $\left. i\rightarrow j \right.$ relationship
+- $`g_{ij}`$ is the **unique (dyadic) effect** for the $`i \to j`$
+  relationship
 
 ### Interpretation
 
-- **Actor effect** ($a_{i}$): How much actor $i$ sends ties above or
+- **Actor effect** ($`a_i`$): How much actor $`i`$ sends ties above or
   below the network average, after adjusting for partner
-  characteristics. A high positive $a_{i}$ means actor $i$ is an
+  characteristics. A high positive $`a_i`$ means actor $`i`$ is an
   unusually active sender.
 
-- **Partner effect** ($b_{j}$): How much actor $j$ receives ties above
+- **Partner effect** ($`b_j`$): How much actor $`j`$ receives ties above
   or below the network average, after adjusting for actor
-  characteristics. A high positive $b_{j}$ means actor $j$ is an
+  characteristics. A high positive $`b_j`$ means actor $`j`$ is an
   unusually attractive receiver.
 
-- **Unique effect** ($g_{ij}$): The component of the
-  $\left. i\rightarrow j \right.$ tie that cannot be explained by $i$’s
-  general sending tendency or $j$’s general receiving tendency. This
-  captures relationship-specific dynamics.
+- **Unique effect** ($`g_{ij}`$): The component of the $`i \to j`$ tie
+  that cannot be explained by $`i`$’s general sending tendency or
+  $`j`$’s general receiving tendency. This captures
+  relationship-specific dynamics.
 
 ## Estimation
 
@@ -52,23 +55,29 @@ where:
 
 The SRM effects are estimated using the following formulas. Let:
 
-- $X_{i \cdot} = \frac{1}{n - 1}\sum_{j \neq i}X_{ij}$ (row mean for
-  actor $i$)
-- $X_{\cdot j} = \frac{1}{n - 1}\sum_{i \neq j}X_{ij}$ (column mean for
-  actor $j$)
-- $\bar{X} = \frac{1}{n(n - 1)}\sum_{i \neq j}X_{ij}$ (grand mean)
+- $`X_{i \cdot} = \frac{1}{n-1} \sum_{j \neq i} X_{ij}`$ (row mean for
+  actor $`i`$)
+- $`X_{\cdot j} = \frac{1}{n-1} \sum_{i \neq j} X_{ij}`$ (column mean
+  for actor $`j`$)
+- $`\bar{X} = \frac{1}{n(n-1)} \sum_{i \neq j} X_{ij}`$ (grand mean)
 
 The estimated actor effect is:
 
-$${\widehat{a}}_{i} = \frac{(n - 1)^{2}}{n(n - 2)}X_{i \cdot} + \frac{n - 1}{n(n - 2)}X_{\cdot i} - \frac{n - 1}{n - 2}\bar{X}$$
+``` math
+\hat{a}_i = \frac{(n-1)^2}{n(n-2)} X_{i \cdot} + \frac{n-1}{n(n-2)} X_{\cdot i} - \frac{n-1}{n-2} \bar{X}
+```
 
 The estimated partner effect is:
 
-$${\widehat{b}}_{j} = \frac{(n - 1)^{2}}{n(n - 2)}X_{\cdot j} + \frac{n - 1}{n(n - 2)}X_{j \cdot} - \frac{n - 1}{n - 2}\bar{X}$$
+``` math
+\hat{b}_j = \frac{(n-1)^2}{n(n-2)} X_{\cdot j} + \frac{n-1}{n(n-2)} X_{j \cdot} - \frac{n-1}{n-2} \bar{X}
+```
 
 The estimated unique effect is simply the residual:
 
-$${\widehat{g}}_{ij} = X_{ij} - {\widehat{a}}_{i} - {\widehat{b}}_{j} - \bar{X}$$
+``` math
+\hat{g}_{ij} = X_{ij} - \hat{a}_i - \hat{b}_j - \bar{X}
+```
 
 Note that these formulas include a correction for the finite-sample bias
 that arises because row and column means are not independent.
@@ -78,26 +87,36 @@ that arises because row and column means are not independent.
 The SRM framework also estimates variance components that summarize the
 importance of each level of the decomposition.
 
-**Unique variance** ($\sigma_{g}^{2}$) and **relationship covariance**
-($\sigma_{gg\prime}$) are estimated from the unique effects:
+**Unique variance** ($`\sigma^2_g`$) and **relationship covariance**
+($`\sigma_{gg'}`$) are estimated from the unique effects:
 
-$$q_{1} = \sum\limits_{i \neq j}\left( \frac{{\widehat{g}}_{ij} + {\widehat{g}}_{ji}}{2} \right)^{2},\quad q_{2} = \frac{1}{2}\sum\limits_{i \neq j}\left( {\widehat{g}}_{ij} - {\widehat{g}}_{ji} \right)^{2}$$
+``` math
+q_1 = \sum_{i \neq j} \left(\frac{\hat{g}_{ij} + \hat{g}_{ji}}{2}\right)^2, \quad q_2 = \frac{1}{2}\sum_{i \neq j} \left(\hat{g}_{ij} - \hat{g}_{ji}\right)^2
+```
 
-$${\widehat{\sigma}}_{g}^{2} = \frac{1}{2}\left( \frac{q_{1}}{d_{5}} + \frac{q_{2}}{d_{4}} \right),\quad{\widehat{\sigma}}_{gg\prime} = \frac{1}{2}\left( \frac{q_{1}}{d_{5}} - \frac{q_{2}}{d_{4}} \right)$$
+``` math
+\hat{\sigma}^2_g = \frac{1}{2}\left(\frac{q_1}{d_5} + \frac{q_2}{d_4}\right), \quad \hat{\sigma}_{gg'} = \frac{1}{2}\left(\frac{q_1}{d_5} - \frac{q_2}{d_4}\right)
+```
 
-where $d_{4} = (n - 1)(n - 2)$ and $d_{5} = (n - 1)(n - 2)/2 - 1$.
+where $`d_4 = (n-1)(n-2)`$ and $`d_5 = (n-1)(n-2)/2 - 1`$.
 
-**Actor variance** ($\sigma_{a}^{2}$):
+**Actor variance** ($`\sigma^2_a`$):
 
-$${\widehat{\sigma}}_{a}^{2} = \frac{\sum\limits_{i}{\widehat{a}}_{i}^{2}}{n - 1} - \frac{{\widehat{\sigma}}_{g}^{2}(n - 1)}{n(n - 2)} - \frac{{\widehat{\sigma}}_{gg\prime}}{n(n - 2)}$$
+``` math
+\hat{\sigma}^2_a = \frac{\sum_i \hat{a}_i^2}{n-1} - \frac{\hat{\sigma}^2_g (n-1)}{n(n-2)} - \frac{\hat{\sigma}_{gg'}}{n(n-2)}
+```
 
-**Partner variance** ($\sigma_{b}^{2}$):
+**Partner variance** ($`\sigma^2_b`$):
 
-$${\widehat{\sigma}}_{b}^{2} = \frac{\sum\limits_{j}{\widehat{b}}_{j}^{2}}{n - 1} - \frac{{\widehat{\sigma}}_{g}^{2}(n - 1)}{n(n - 2)} - \frac{{\widehat{\sigma}}_{gg\prime}}{n(n - 2)}$$
+``` math
+\hat{\sigma}^2_b = \frac{\sum_j \hat{b}_j^2}{n-1} - \frac{\hat{\sigma}^2_g (n-1)}{n(n-2)} - \frac{\hat{\sigma}_{gg'}}{n(n-2)}
+```
 
-**Actor-partner covariance** ($\sigma_{ab}$):
+**Actor-partner covariance** ($`\sigma_{ab}`$):
 
-$${\widehat{\sigma}}_{ab} = \frac{\sum\limits_{i}{\widehat{a}}_{i}{\widehat{b}}_{i}}{n - 1} - \frac{{\widehat{\sigma}}_{gg\prime}(n - 1)}{n(n - 2)} - \frac{{\widehat{\sigma}}_{g}^{2}}{n(n - 2)}$$
+``` math
+\hat{\sigma}_{ab} = \frac{\sum_i \hat{a}_i \hat{b}_i}{n-1} - \frac{\hat{\sigma}_{gg'} (n-1)}{n(n-2)} - \frac{\hat{\sigma}^2_g}{n(n-2)}
+```
 
 ### Variance Partition
 
@@ -105,7 +124,9 @@ A key summary of the SRM is the **variance partition**, which expresses
 the proportion of total network variation attributable to each
 component:
 
-$$\text{\%Actor} = \frac{{\widehat{\sigma}}_{a}^{2}}{{\widehat{\sigma}}_{a}^{2} + {\widehat{\sigma}}_{b}^{2} + {\widehat{\sigma}}_{g}^{2}} \times 100$$
+``` math
+\text{\% Actor} = \frac{\hat{\sigma}^2_a}{\hat{\sigma}^2_a + \hat{\sigma}^2_b + \hat{\sigma}^2_g} \times 100
+```
 
 This tells us whether network structure is primarily driven by
 differences in sending behavior (actor effects), receiving behavior
@@ -115,12 +136,12 @@ differences in sending behavior (actor effects), receiving behavior
 
 Because the SRM uses method-of-moments estimation, variance component
 estimates are not constrained to be non-negative. With small networks
-(roughly $n < 15$), sampling variability can produce negative estimates
-for ${\widehat{\sigma}}_{a}^{2}$ or ${\widehat{\sigma}}_{b}^{2}$. A
-negative estimate does not mean the true variance is negative — it means
-the data do not contain enough information to estimate that component
-reliably. When computing variance partitions, negative estimates are
-clipped to zero before calculating percentages.
+(roughly $`n < 15`$), sampling variability can produce negative
+estimates for $`\hat{\sigma}^2_a`$ or $`\hat{\sigma}^2_b`$. A negative
+estimate does not mean the true variance is negative — it means the data
+do not contain enough information to estimate that component reliably.
+When computing variance partitions, negative estimates are clipped to
+zero before calculating percentages.
 
 Negative estimates are most common when one component dominates (e.g.,
 nearly all variation is dyadic) and the network is small. With larger
@@ -168,6 +189,7 @@ favor tends to be returned. The negative actor-partner covariance
 popular, and the most popular student (Regina) rates others the lowest.
 
 ``` r
+
 plot(fit, type = "variance")
 ```
 
@@ -179,6 +201,7 @@ in the movie. Receiver popularity and relationship-specific effects each
 contribute about a quarter to a third of the total.
 
 ``` r
+
 plot(fit, type = "actor", n = 8)
 ```
 
@@ -200,38 +223,51 @@ via
 The procedure:
 
 1.  Compute the observed variance components from the original matrix.
-2.  Repeatedly permute rows and columns of the matrix independently,
-    destroying actor/partner structure while preserving the marginal
-    distribution.
-3.  Recompute variance components on each permuted matrix.
+2.  Repeatedly shuffle the observed off-diagonal entries across the
+    off-diagonal cells (the default `method = "entry"`), destroying
+    actor structure, partner structure, and reciprocity pairing while
+    preserving the marginal distribution of tie values.
+3.  Recompute variance components on each shuffled matrix.
 4.  Compare observed values to the null distribution to obtain p-values.
+
+The alternative `method = "relabel"` permutes rows and columns
+independently. Relabeling preserves the multiset of row and column
+means, so under that null only the relationship-covariance (reciprocity)
+comparison is informative; the actor- and partner-variance nulls track
+the observed values.
 
 ``` r
 pt = permute_srm(classroom, n_perms = 500, seed = 6886)
 print(pt)
 SRM Permutation Test
 Permutations: 500
+Null: entry (off-diagonal entry shuffle)
 -------------------------------------------------- 
 Component                Observed Mean(Null)      p
 -------------------------------------------------- 
-Actor Var                  1.4000     1.1212  0.034 *
-Partner Var                0.8539     0.6576  0.046 *
-Unique Var                 1.0546     2.2189  1.000 
-Relationship Cov           0.6885    -0.0048  0.018 *
-Actor-Partner Cov         -0.2525     0.0315  0.806 
+Actor Var                  1.4000    -0.0027  0.002 **
+Partner Var                0.8539     0.0018  0.002 **
+Unique Var                 1.0546     3.1753  1.000 
+Relationship Cov           0.6885     0.0029  0.054 .
+Actor-Partner Cov         -0.2525     0.0047  0.996 
 ---
 Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1
 ```
 
 The permutation test confirms that actor variance and partner variance
-are both significantly larger than expected under random relabeling
-($p < 0.05$). The relationship covariance is also significant
-($p < 0.05$), confirming genuine reciprocity in the friendship ratings.
-The unique variance is not significant against the null ($p = 1.0$)
-because permutation preserves overall variability but destroys
-structure. The actor-partner covariance is not significant ($p > 0.8$),
-meaning the Queen Bee pattern is not strong enough to rule out chance at
-this sample size.
+are both far larger than expected in the absence of network structure
+($`p < 0.01`$). The relationship covariance sits at the edge of the null
+distribution ($`p \approx 0.05`$), suggestive of genuine reciprocity in
+the friendship ratings, though not decisive at this sample size. The
+unique variance is not significant against the null ($`p = 1.0`$); this
+is expected under any permutation null, because shuffling pushes the
+removed actor/partner/reciprocity structure into the dyadic residual, so
+this comparison is uninformative rather than evidence that dyadic
+effects are absent. The actor-partner covariance is not significant
+($`p > 0.8`$), meaning the Queen Bee pattern is not strong enough to
+rule out chance at this sample size. The plot method, which displays
+each null distribution with the observed value marked, is the
+recommended way to present these results.
 
 ## Bipartite Extension
 
@@ -240,18 +276,20 @@ different populations (e.g., countries sending aid to organizations),
 the decomposition simplifies because there are no self-ties and no
 reciprocity structure:
 
-$$X_{ij} = \mu + a_{i} + b_{j} + g_{ij}$$
+``` math
+X_{ij} = \mu + a_i + b_j + g_{ij}
+```
 
 Effects are estimated as simple deviations from the grand mean:
-${\widehat{a}}_{i} = {\bar{X}}_{i \cdot} - \bar{X}$ and
-${\widehat{b}}_{j} = {\bar{X}}_{\cdot j} - \bar{X}$. Because row and
-column actors are distinct populations, the bias corrections on the
-effect estimates themselves (needed in the unipartite case) do not
-apply. However, the variance components are bias-corrected using two-way
-ANOVA degrees of freedom:
-${\widehat{\sigma}}_{g}^{2} = \text{SS}_{\text{resid}}/\left\lbrack \left( n_{r} - 1 \right)\left( n_{c} - 1 \right) \right\rbrack$,
+$`\hat{a}_i = \bar{X}_{i\cdot} - \bar{X}`$ and
+$`\hat{b}_j = \bar{X}_{\cdot j} - \bar{X}`$. Because row and column
+actors are distinct populations, the bias corrections on the effect
+estimates themselves (needed in the unipartite case) do not apply.
+However, the variance components are bias-corrected using two-way ANOVA
+degrees of freedom:
+$`\hat{\sigma}^2_g = \text{SS}_{\text{resid}} / [(n_r - 1)(n_c - 1)]`$,
 with actor and partner variances adjusted for the noise contribution
-(${\widehat{\sigma}}_{a}^{2} = \text{Var}\left( \widehat{a} \right) - {\widehat{\sigma}}_{g}^{2}/n_{c}$,
+($`\hat{\sigma}^2_a = \text{Var}(\hat{a}) - \hat{\sigma}^2_g / n_c`$,
 and similarly for partners). Only actor variance, partner variance, and
 unique variance are computed; covariance components (reciprocity,
 actor-partner) are not defined when senders and receivers come from
