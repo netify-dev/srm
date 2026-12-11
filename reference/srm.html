@@ -11,7 +11,7 @@ the full set of SRM variance and covariance components."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">srm</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -118,9 +118,10 @@ effect, \(b_j\) is the partner (receiver) effect, and \(g_{ij}\)
 is the unique dyadic effect.</p>
 <p>For unipartite (square) networks, five variance/covariance components
 are estimated: actor variance, partner variance, unique variance,
-relationship covariance (generalized reciprocity), and actor-partner
-covariance. These require at least 4 actors (n &gt;= 4). With n = 3,
-effects are estimated but variance components are returned as <code>NA</code>.</p>
+relationship covariance (dyadic reciprocity), and actor-partner
+covariance (generalized reciprocity). These require at least 4 actors
+(n &gt;= 4). With n = 3, effects are estimated but variance components are
+returned as <code>NA</code>.</p>
 <p>Because the SRM uses method-of-moments estimation, variance estimates
 are not constrained to be non-negative. Negative estimates can occur
 with small networks (roughly n &lt; 15) and indicate that the component

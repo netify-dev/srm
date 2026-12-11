@@ -1,5 +1,10 @@
 # Changelog
 
+## srm 1.0.2
+
+- Help pages name the two reciprocities correctly: `relationship_cov` is
+  dyadic reciprocity and `actor_partner_cov` is generalized reciprocity.
+
 ## srm 1.0.1
 
 - [`srm()`](https://netify-dev.github.io/srm/reference/srm.md) and

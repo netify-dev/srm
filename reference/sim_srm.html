@@ -9,7 +9,7 @@ effects, useful for teaching, validation, and power analysis."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">srm</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,13 +91,14 @@ of senders and receivers.</p></dd>
 
 
 <dt id="arg-actor-partner-cov">actor_partner_cov<a class="anchor" aria-label="anchor" href="#arg-actor-partner-cov"></a></dt>
-<dd><p>Covariance between actor and partner effects.
-Must satisfy <code>actor_partner_cov^2 &lt;= actor_var * partner_var</code>.</p></dd>
+<dd><p>Covariance between actor and partner effects
+(generalized reciprocity). Must satisfy
+<code>actor_partner_cov^2 &lt;= actor_var * partner_var</code>.</p></dd>
 
 
 <dt id="arg-relationship-cov">relationship_cov<a class="anchor" aria-label="anchor" href="#arg-relationship-cov"></a></dt>
 <dd><p>Covariance of unique effects within dyads
-(generalized reciprocity). Must satisfy
+(dyadic reciprocity). Must satisfy
 <code>abs(relationship_cov) &lt;= unique_var</code>.</p></dd>
 
 

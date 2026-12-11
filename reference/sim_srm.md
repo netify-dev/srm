@@ -46,13 +46,14 @@ sim_srm(
 
 - actor_partner_cov:
 
-  Covariance between actor and partner effects. Must satisfy
+  Covariance between actor and partner effects (generalized
+  reciprocity). Must satisfy
   `actor_partner_cov^2 <= actor_var * partner_var`.
 
 - relationship_cov:
 
-  Covariance of unique effects within dyads (generalized reciprocity).
-  Must satisfy `abs(relationship_cov) <= unique_var`.
+  Covariance of unique effects within dyads (dyadic reciprocity). Must
+  satisfy `abs(relationship_cov) <= unique_var`.
 
 - grand_mean:
 

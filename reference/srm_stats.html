@@ -13,7 +13,7 @@ srm() instead."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">srm</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,8 +82,10 @@ already in <code>summary(fit)$variance_table</code>).</p></dd>
 <li><p><code>"actor_var"</code>: actor (sender) variance component.</p></li>
 <li><p><code>"partner_var"</code>: partner (receiver) variance component.</p></li>
 <li><p><code>"unique_var"</code>: unique dyadic variance component.</p></li>
-<li><p><code>"relationship_cov"</code>: generalized reciprocity covariance.</p></li>
-<li><p><code>"actor_partner_cov"</code>: covariance between sending and receiving.</p></li>
+<li><p><code>"relationship_cov"</code>: dyadic reciprocity, the covariance of the two
+unique effects of a dyad.</p></li>
+<li><p><code>"actor_partner_cov"</code>: generalized reciprocity, the covariance between
+an actor's sending and receiving effects.</p></li>
 </ul><p>Variance and covariance components require n &gt;= 4 actors. For n &lt;= 3,
 <code>NA</code> is returned.</p></dd>
 
