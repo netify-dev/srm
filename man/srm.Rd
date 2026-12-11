@@ -47,9 +47,10 @@ is the unique dyadic effect.
 
 For unipartite (square) networks, five variance/covariance components
 are estimated: actor variance, partner variance, unique variance,
-relationship covariance (generalized reciprocity), and actor-partner
-covariance. These require at least 4 actors (n >= 4). With n = 3,
-effects are estimated but variance components are returned as \code{NA}.
+relationship covariance (dyadic reciprocity), and actor-partner
+covariance (generalized reciprocity). These require at least 4 actors
+(n >= 4). With n = 3, effects are estimated but variance components are
+returned as \code{NA}.
 
 Because the SRM uses method-of-moments estimation, variance estimates
 are not constrained to be non-negative. Negative estimates can occur

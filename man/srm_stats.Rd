@@ -25,8 +25,10 @@ already in \code{summary(fit)$variance_table}).}
 \item \code{"actor_var"}: actor (sender) variance component.
 \item \code{"partner_var"}: partner (receiver) variance component.
 \item \code{"unique_var"}: unique dyadic variance component.
-\item \code{"relationship_cov"}: generalized reciprocity covariance.
-\item \code{"actor_partner_cov"}: covariance between sending and receiving.
+\item \code{"relationship_cov"}: dyadic reciprocity, the covariance of the two
+unique effects of a dyad.
+\item \code{"actor_partner_cov"}: generalized reciprocity, the covariance between
+an actor's sending and receiving effects.
 }
 
 Variance and covariance components require n >= 4 actors. For n <= 3,

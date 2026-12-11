@@ -30,11 +30,12 @@ of senders and receivers.}
 
 \item{unique_var}{Variance of unique dyadic effects.}
 
-\item{actor_partner_cov}{Covariance between actor and partner effects.
-Must satisfy \code{actor_partner_cov^2 <= actor_var * partner_var}.}
+\item{actor_partner_cov}{Covariance between actor and partner effects
+(generalized reciprocity). Must satisfy
+\code{actor_partner_cov^2 <= actor_var * partner_var}.}
 
 \item{relationship_cov}{Covariance of unique effects within dyads
-(generalized reciprocity). Must satisfy
+(dyadic reciprocity). Must satisfy
 \code{abs(relationship_cov) <= unique_var}.}
 
 \item{grand_mean}{Overall network mean.}

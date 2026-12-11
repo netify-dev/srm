@@ -1,6 +1,6 @@
 Package: srm
 Title: Social Relations Model Toolkit for Network Analysis
-Version: 1.0.1
+Version: 1.0.2
 Authors@R: c(
     person("Cassy", "Dorff", email = "cassy.dorff@vanderbilt.edu", role = c("aut")),
     person("Shahryar", "Minhas", email = "minhassh@msu.edu", role = c("aut", "cre")),

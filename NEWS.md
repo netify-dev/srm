@@ -1,3 +1,8 @@
+# srm 1.0.2
+
+* Help pages name the two reciprocities correctly: `relationship_cov` is dyadic
+  reciprocity and `actor_partner_cov` is generalized reciprocity.
+
 # srm 1.0.1
 
 * `srm()` and `permute_srm()` take a `mode` argument, so a square two-mode

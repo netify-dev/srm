@@ -16,8 +16,10 @@
 #'   - `"actor_var"`: actor (sender) variance component.
 #'   - `"partner_var"`: partner (receiver) variance component.
 #'   - `"unique_var"`: unique dyadic variance component.
-#'   - `"relationship_cov"`: generalized reciprocity covariance.
-#'   - `"actor_partner_cov"`: covariance between sending and receiving.
+#'   - `"relationship_cov"`: dyadic reciprocity, the covariance of the two
+#'     unique effects of a dyad.
+#'   - `"actor_partner_cov"`: generalized reciprocity, the covariance between
+#'     an actor's sending and receiving effects.
 #'
 #'   Variance and covariance components require n >= 4 actors. For n <= 3,
 #'   `NA` is returned.

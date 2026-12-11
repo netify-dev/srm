@@ -10,10 +10,11 @@
 #' @param actor_var Variance of actor (sender) effects.
 #' @param partner_var Variance of partner (receiver) effects.
 #' @param unique_var Variance of unique dyadic effects.
-#' @param actor_partner_cov Covariance between actor and partner effects.
-#'   Must satisfy `actor_partner_cov^2 <= actor_var * partner_var`.
-#' @param relationship_cov Covariance of unique effects within dyads
+#' @param actor_partner_cov Covariance between actor and partner effects
 #'   (generalized reciprocity). Must satisfy
+#'   `actor_partner_cov^2 <= actor_var * partner_var`.
+#' @param relationship_cov Covariance of unique effects within dyads
+#'   (dyadic reciprocity). Must satisfy
 #'   `abs(relationship_cov) <= unique_var`.
 #' @param grand_mean Overall network mean.
 #' @param bipartite If `TRUE`, generate a bipartite (two-mode) network.
